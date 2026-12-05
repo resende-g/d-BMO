@@ -37,8 +37,8 @@ A arquitetura proposta separa responsabilidades:
 | BMO Heart | Memória pessoal persistente, revisável e auditável | Planejado |
 | BMO Knowledge | Ingestão, indexação e recuperação documental (RAG) | Planejado |
 | BMO Model Lab | Avaliação e experimentação de modelos | Protocolo documentado; smoke test QLoRA registrado, harness não versionado |
-| Adaptador Hermes | Integração opcional com infraestrutura de agente | Em uso experimental como perfil `dbmo` ([integrations/hermes](integrations/hermes/README.md)) |
-| Ollama | Primeiro runtime candidato para inferência local | Testado historicamente; integração no repositório não implementada |
+| Adaptador Hermes | Integração opcional com infraestrutura de agente | Em uso experimental: orquestrador do host Ubuntu desde 2026-12-04, com roteamento por custo ([ARCHITECTURE §4.12](ARCHITECTURE.md)); perfil `dbmo` do macOS em [integrations/hermes](integrations/hermes/README.md) |
+| Ollama | Primeiro runtime candidato para inferência local | Medido em 2026-12-04 (100% na GPU; ver `STATUS.md` §3.3); alternativa, não mecanismo principal; adaptador não implementado |
 | Docker | Isolamento de ferramentas e tarefas | Planejado |
 | NetBird | Conectividade privada para acesso remoto | Configurado historicamente; estado atual não revalidado |
 | d-BMO-body | Corpo físico: aparelho portátil próprio (ESP32-S3) com o personagem, tela, áudio e microfone | Hardware em montagem em [resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body); integração com o Brain planejada |
@@ -75,13 +75,13 @@ Os critérios e resultados históricos estão descritos em [STATUS.md](STATUS.md
 
 ## Ambiente conhecido
 
-As informações abaixo são a configuração de referência informada pelo mantenedor, não requisitos universais nem uma inspeção executada nesta revisão:
+Configuração de referência auditada em 2026-12-04 (não são requisitos universais):
 
-- Ubuntu 26.04.1; kernel 7.0.0-38.
+- Ubuntu 26.04.1; kernel 7.0.0-44.
 - AMD Ryzen 3 3300X (4 núcleos / 8 threads).
-- NVIDIA GTX 1050 Ti (4 GB VRAM).
-- 24 GB RAM.
-- Ollama como runtime local inicial.
+- NVIDIA GTX 1050 Ti (4 GB VRAM, ~3,6 GB úteis; `sm_61`); driver 580, CUDA do driver 13.0.
+- 22 GiB RAM utilizáveis.
+- Ollama 0.15.6 como runtime local; Hermes Agent v0.23.6 como orquestrador.
 
 A seleção de modelos deve considerar VRAM, RAM, contexto, latência e qualidade de uso de ferramentas. Não há modelo final selecionado.
 

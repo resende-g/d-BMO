@@ -1,8 +1,8 @@
 # STATUS — Estado verificável do d-BMO
 
-- **Data desta revisão:** 2026-11-02
+- **Data desta revisão:** 2026-12-04
 - **Repositório:** `resende-g/d-BMO`
-- **Branch:** `main` (atualização via PR #2, `docs/model-lab-qlora-smoke-20261102`, já mergeado)
+- **Branch:** `main` (atualização via branch `docs/arquitetura-ubuntu-20261204`)
 - **Estado geral:** documentação arquitetural publicada; código de aplicação e scripts do protótipo continuam fora da árvore Git consultada.
 - **Modelo-base definitivo:** ainda não selecionado.
 - **Limite da inspeção:** esta atualização registra resultados fornecidos pelo mantenedor e inspeciona arquivos da branch remota. Não inspeciona o clone local, arquivos não rastreados, logs locais ou integridade dos artefatos locais.
@@ -23,8 +23,8 @@ As funcionalidades descritas nos documentos arquiteturais são propostas ou prot
 | BMO Heart | Planejado | Nenhuma implementação versionada; dados pessoais não devem ser publicados |
 | BMO Knowledge | Protótipo externo relatado; integração versionada planejada | Scripts externos não estão no repositório; RAG ainda precisa de avaliação reproduzível |
 | BMO Model Lab | Protocolo documentado; experimento local concluído | Registro do smoke test e A/B em `experiments/2026-11-02-qwen3-1.7b-qlora-smoke.md`; harness não versionado |
-| Hermes Agent | Em avaliação | Nenhuma integração versionada |
-| Ollama | Testado historicamente | Runtime e versão atuais não revalidados nesta revisão |
+| Hermes Agent | Em uso experimental | v0.23.6 como orquestrador do host Ubuntu desde 2026-12-04 (roteamento por custo, `ARCHITECTURE.md` §4.12); hook de comandos destrutivos testado 13/13 bloqueados e 11/11 liberados, mas só dispara após `hermes --accept-hooks` (pendente); perfil `dbmo` do macOS registrado em `integrations/hermes/` |
+| Ollama | Medido em 2026-12-04 | Ollama 0.15.6, `127.0.0.1:11434`, modelos 100% na GPU (§3.3); alternativa, não mecanismo principal |
 | Docker | Planejado | Nenhuma configuração encontrada |
 | NetBird | Configurado historicamente | Conectividade atual não revalidada |
 | d-BMO-body (corpo físico) | Hardware em montagem; integração planejada | Repositório próprio ([resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body)); modo agente não implementado |
@@ -44,6 +44,23 @@ Os resultados abaixo foram registrados em documentação anterior e não foram r
 | Consulta ao Manifesto | Uma consulta local revisada | Foram identificados erro factual e afirmações sem suporte suficiente |
 | Isolamento de coleções | Validador relatou separação e canário sintético | Embeddings simulados; não valida versão implantada com embeddings reais |
 | LoRA anterior | 2 passos, loss 4,6103 e pico de VRAM 2,13 GiB | Smoke test, não demonstra ganho de qualidade |
+
+### 3.3 Inferência no host de referência — 2026-12-04
+
+Medição local com modelos já presentes no Ollama 0.15.6, duas tarefas de programação, `temperature 0`, `seed 42`, carga a frio, limite de 512 tokens. JSON bruto mantido localmente, fora do Git.
+
+| Modelo | Tarefa | TTFT | tok/s | Na GPU | VRAM residente | Qualidade |
+|---|---|---|---|---|---|---|
+| `qwen3:1.7b` | código | 1,64 s | 44,6 | 100% | 1.892 MB | cortado: gastou o orçamento em raciocínio |
+| `qwen3:1.7b` | shell | 1,03 s | 44,8 | 100% | 1.892 MB | ok |
+| `qwen2.5:3b` | código | 1,81 s | 28,3 | 100% | 2.390 MB | ok |
+| `qwen2.5:3b` | shell | 1,45 s | 30,5 | 100% | 2.390 MB | ok |
+
+Leitura: `qwen2.5:3b` é o melhor modelo local disponível para código neste hardware. Carga a frio de 0,9–1,7 s dispensa manter modelo residente.
+
+NVIDIA NIM (nuvem, build.nvidia.com), chamada de verificação no mesmo dia: `nemotron-3-ultra-550b-a55b` 9,4 s e `nemotron-3.5-lightning-30b-a3b` 3,8 s de ponta a ponta. Uma pergunta só; não é benchmark.
+
+Descartados por incompatibilidade com `sm_61`: LMDeploy/TurboMind e vLLM.
 
 ### 3.2 QLoRA smoke test e avaliação A/B — 2026-11-02
 
@@ -72,7 +89,7 @@ Detalhes: [registro do experimento](experiments/2026-11-02-qwen3-1.7b-qlora-smok
 6. **Seleção de modelo:** comparar candidatos adequados ao hardware; Qwen3-1.7B não foi selecionado como base definitiva.
 7. **Backup:** há registro histórico de cópia para disco externo, mas restauração não demonstrada.
 8. **Acesso remoto:** NetBird/SSH foi configurado historicamente; conectividade deve ser revalidada.
-9. **Ambiente:** hardware e versões são referências informadas pelo mantenedor, não medições executadas nesta revisão.
+9. **Ambiente:** hardware e versões auditados em 2026-12-04; disco do sistema em 82%, o que limita download de modelos maiores.
 10. **Licença e propriedade intelectual:** projeto sob Apache-2.0; compatibilidade de dependências ainda deve ser verificada por versão. Desde 2026-11-02, o d-BMO adota personagem e identidade visual próprios, especificados em `docs/brand/CHARACTER_SPECIFICATION.md`; o visual anterior, inspirado no personagem BMO de *Adventure Time* (Cartoon Network / Warner Bros. Discovery), foi abandonado e suas imagens removidas da árvore atual. O projeto não é afiliado, patrocinado nem endossado pela franquia ou seus titulares. Pendências: verificar o risco associado à semelhança do nome "BMO" (projeto e módulos internos) e manter registro de autoria e de direitos de cada ativo visual em `docs/brand/assets/`.
 
 ## 5. Próximas ações
@@ -85,10 +102,16 @@ Detalhes: [registro do experimento](experiments/2026-11-02-qwen3-1.7b-qlora-smok
 - [ ] Versionar somente código e fixtures autorizados.
 - [ ] Executar avaliação RAG controlada e documentar resultados.
 - [ ] Testar restauração de backup.
+- [ ] Ativar o hook de comandos destrutivos do Hermes (`hermes --accept-hooks`) e confirmar com `hermes hooks doctor`.
+- [ ] Alinhar `model.default` do Hermes com o provider NVIDIA (hoje o default aponta para outro provider e dá 404 sem `--model`).
+- [ ] Opcional: comparar `qwen2.5-coder:3b` e avaliar `qwen3-embedding:0.6b` para busca semântica local.
 - [x] Selecionar licença (Apache-2.0).
 - [ ] Revisar licenças das dependências antes de publicação.
 - [ ] Manter documentadas a autoria independente e a proveniência dos ativos originais do d-BMO.
 
 ## 6. Proveniência
+
+Revisão de 2026-12-04: hardware, versões e medições de inferência (§3.3) foram executados no host de referência na mesma data. Os demais itens seguem como na revisão de 2026-11-02.
+
 
 Os resultados de QLoRA e A/B foram transcritos das saídas e do JSON fornecidos pelo mantenedor em 2026-11-02. Não foram reexecutados durante a atualização documental. Nenhum teste de aplicação, inferência, RAG, rede, backup ou sandbox foi executado nesta revisão. Nenhum dado local foi inspecionado. A atualização não altera o código nem os artefatos de treinamento no computador do mantenedor.

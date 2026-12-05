@@ -2,6 +2,21 @@
 
 Mudanças relevantes do projeto e da documentação. Este arquivo não substitui o histórico Git.
 
+## [2026-12-04] — Arquitetura adotada no host Ubuntu
+
+### Adicionado
+- `ARCHITECTURE.md` §4.12: roteamento de tarefa por custo em quatro níveis (determinístico → Ollama local → NVIDIA NIM na nuvem → Claude Code), com hook determinístico de comandos destrutivos no Hermes e pre-commit global contra segredos.
+- `STATUS.md` §3.3: medições reais do Ollama na GTX 1050 Ti (`qwen2.5:3b` ~29 tok/s e correto em código; `qwen3:1.7b` ~45 tok/s mas cortado por raciocínio) e verificação do NVIDIA NIM.
+
+### Alterado
+- Hermes passa a v0.23.6 no Ubuntu, como orquestrador de perfil único. O perfil `dbmo` e o `llama-server` de `integrations/hermes/` ficam registrados como instalação anterior no macOS.
+- Hardware de referência revalidado: kernel 7.0.0-44, 22 GiB RAM, GPU `sm_61`.
+- Ollama: de "testado historicamente" para "medido"; mantido como alternativa, não como mecanismo principal.
+- NVIDIA NIM explicitado como **nuvem**: nível 2 do roteamento, sem dado sigiloso.
+
+### Descontinuado
+- LMDeploy/TurboMind e vLLM neste hardware: exigem `sm_70+`.
+
 ## [2026-11-05] — Perfil d-BMO no Hermes Agent
 
 ### Adicionado
