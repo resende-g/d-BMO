@@ -2,6 +2,8 @@
 
 **Estado:** em uso experimental. Seção 4.3 da [ARCHITECTURE.md](../../ARCHITECTURE.md).
 
+> **Atualização 2026-12-04.** O host de referência agora é Ubuntu, com Hermes v0.23.6 (`a6d60eda`) como orquestrador de **perfil único** e o roteamento por custo da [ARCHITECTURE §4.12](../../ARCHITECTURE.md). O perfil `dbmo` descrito abaixo **não está instalado** nesse host: este documento registra a instalação no macOS. Desde 2026-11-08 o `dbmo` já tinha trocado o `llama-server` local pelo provider `nvidia` (build.nvidia.com, nuvem), contrariando a regra de "provider local" das Limitações abaixo; no Ubuntu, inferência local é Ollama e o NIM é nível 2, só para tarefa não sigilosa.
+
 O d-BMO roda como um **perfil** do [Hermes Agent](https://github.com/NousResearch/hermes-agent). O Hermes fornece o laço de agente, o gateway de mensagens (Telegram), o cron e as ferramentas. A identidade, a política e as skills do d-BMO ficam nesta pasta. O Hermes não é a identidade do d-BMO nem a autoridade sobre memória e política.
 
 ## Versão fixada

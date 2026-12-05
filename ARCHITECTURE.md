@@ -77,7 +77,7 @@ Começar com um único processo e um fluxo de execução previsível. Planejamen
 
 ### 4.3 Adaptador de agente / Hermes
 
-**Estado:** Em uso experimental. O d-BMO roda como perfil do Hermes v0.22.7 (`b200f5bc`); configuração, SOUL e skills em [integrations/hermes](integrations/hermes/README.md).
+**Estado:** Em uso experimental. No host de referência (Ubuntu), desde 2026-12-04, o Hermes v0.23.6 (`a6d60eda`) é o orquestrador local com um único perfil e o roteamento por custo da seção 4.12. O perfil `dbmo` documentado em [integrations/hermes](integrations/hermes/README.md) (v0.22.7, `b200f5bc`) é o registro da instalação anterior no macOS e não está instalado no host atual.
 
 Hermes pode fornecer infraestrutura de agente, ferramentas e skills. A integração deve ocorrer por adaptador, atrás de uma interface interna do d-BMO. O Hermes não é a identidade do d-BMO nem autoridade sobre memória e política.
 
@@ -91,7 +91,7 @@ Regras:
 
 ### 4.4 Adaptador de inferência / Ollama
 
-**Estado:** Runtime testado historicamente; adaptador do d-BMO não implementado.
+**Estado:** Runtime medido em 2026-12-04 (Ollama 0.15.6, 100% na GPU; ver `STATUS.md` §3.3); adaptador do d-BMO não implementado. É alternativa para tarefa pequena, offline ou sensível, não o mecanismo principal: com ~3,6 GB de VRAM e os 64K de contexto que o Hermes exige, nenhum modelo local substitui um modelo grande em tarefa complexa.
 
 O Brain deve consumir uma interface independente do runtime, com operações mínimas como geração, streaming opcional, metadados do modelo e cancelamento quando suportado. O adaptador traduz essa interface para Ollama.
 
@@ -163,6 +163,27 @@ Regras:
 - as ferramentas de RF, NFC e IR do d-BMO-body (Bruce) **não são skills do BMO**. O Brain não as aciona remotamente. Qualquer integração futura exige manifesto em `SKILLS.md`, Policy Gate, escopo autorizado e confirmação humana no próprio aparelho;
 - o estado do rosto (`IDLE`, `THINKING`, `ALERT` etc.) reflete o estado real do Brain, sem sugerir autonomia que o sistema não tem (ver `docs/brand/`).
 
+### 4.12 Roteamento de tarefa por custo (adotado em 2026-12-04)
+
+**Estado:** Em uso no host de referência, fora do código deste repositório.
+
+A tarefa vai para o nível mais barato que a resolve. Subir de nível exige motivo.
+
+| Nível | Quando | Com o quê |
+|---|---|---|
+| 0 — determinístico | resposta mecânica: lint, teste, formato, busca, diff, backup, varredura de segredo | scripts locais, `rg`, `jq`, `git`, hooks |
+| 1 — modelo local | classificação, resumo curto, rascunho, pergunta fechada, trabalho offline ou com dado sensível | Ollama (`qwen2.5:3b`) |
+| 2 — nuvem NVIDIA NIM | precisa de modelo grande e a tarefa **não** é sigilosa | provider `nvidia` do Hermes (build.nvidia.com) |
+| 3 — agente de código | arquitetura, implementação complexa, depuração difícil, revisão crítica, análise de segurança | Claude Code |
+
+Regras:
+- **NVIDIA NIM é nuvem, não inferência local.** Não satisfaz o princípio local-first e não recebe dado pessoal ou sigiloso.
+- A política fica fora do modelo: um hook determinístico em `pre_tool_call` do Hermes bloqueia comandos destrutivos (remoção recursiva, formatação de disco, alteração de driver, túnel, leitura de credencial, `git push --force` etc.) antes da execução, e um hook global de pre-commit barra credencial e segredo antes do Git. É uma aplicação parcial do Policy Gate (§4.8), não um sandbox (§4.9).
+- Aprovações do Hermes seguem ligadas (`approvals.mode: smart`); nenhum agente roda em modo irrestrito.
+- Sem sistema multiagente: um perfil, skills sob demanda, um hook.
+- Skills ficam duplicadas de propósito entre Hermes e Claude Code; a lógica mora nos scripts e as skills são invólucros finos, o que mantém a troca de agente barata (§4.3).
+- A memória documental de longo prazo é um vault Markdown privado, fora deste repositório, consultado e registrado pelos agentes. É precursor provisório do BMO Heart (§4.5): não tem ainda aprovação, proveniência estruturada nem versionamento de memória.
+
 ## 5. Contratos e fluxo de uma solicitação
 
 Fluxo proposto:
@@ -209,7 +230,7 @@ Esses nomes são contratos conceituais, não APIs implementadas.
 
 ## 8. Restrições do hardware de referência
 
-Configuração informada: Ubuntu 26.04.1, kernel 7.0.0-38, Ryzen 3 3300X (4c/8t), GTX 1050 Ti com 4 GB VRAM e 24 GB RAM.
+Configuração auditada em 2026-12-04: Ubuntu 26.04.1, kernel 7.0.0-44, Ryzen 3 3300X (4c/8t), GTX 1050 Ti com 4 GB VRAM (~3,6 GB úteis, `sm_61`) e 22 GiB RAM.
 
 Consequências:
 - priorizar modelos pequenos e quantizados em testes iniciais;
@@ -217,9 +238,10 @@ Consequências:
 - considerar CPU offload e impacto na velocidade;
 - evitar inferir capacidade de tool calling apenas pelo tamanho do modelo;
 - não assumir que fine-tuning é viável no equipamento sem validar memória, suporte e tempo;
-- executar apenas um conjunto limitado de serviços simultâneos.
+- executar apenas um conjunto limitado de serviços simultâneos;
+- a placa é Pascal (`sm_61`): LMDeploy/TurboMind e vLLM exigem `sm_70+` e estão descartados; o CUDA 13 removeu Pascal, então build próprio (ex.: llama.cpp) precisa de CUDA 12.x.
 
-Esses dados são uma fotografia de referência fornecida pelo mantenedor e precisam ser revalidados antes de decisões de capacidade.
+Esses dados são uma fotografia de 2026-12-04 e precisam ser revalidados antes de novas decisões de capacidade.
 
 ## 9. Decisões em aberto
 
