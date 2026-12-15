@@ -12,7 +12,38 @@
 
 **d-BMO** é o nome padrão do projeto; **BE MORE DARK** é a forma por extenso. A camada de interface e identidade visual é a **d-BMO Interface**. Os módulos internos usam o prefixo BMO: **BMO Brain** (orquestração), **BMO Heart** (memória pessoal), **BMO Knowledge** (RAG) e **BMO Model Lab** (avaliação).
 
-> **Estado atual do repositório:** documentação inicial. Não há código de aplicação versionado nesta branch. Os scripts do protótipo mencionados em `STATUS.md` permanecem externos ao repositório. Portanto, clonar este projeto ainda não instala nem executa um assistente d-BMO.
+## Estrutura: quatro monorepos
+
+Este repositório é o repositório geral do d-BMO e reúne quatro monorepos, cada um com README, contratos e documentação próprios:
+
+| Monorepo | Pasta | O que guarda |
+|---|---|---|
+| **d-BMO Stomach** | [`stomach/`](stomach/README.md) | Arquitetura de harness (skills, Policy Gate, executor, Model Lab) e o grafo de conhecimento (BMO Knowledge), ligado diretamente ao [Prometeu](https://github.com/resende-g/prometeu) pelo submódulo `stomach/prometeu` |
+| **d-BMO Heart** | [`heart/`](heart/README.md) | Personalidade do d-BMO e memória pessoal do usuário; foco em comportamento humano e empático, com dados sensíveis sempre fora do Git |
+| **d-BMO Brain** | [`brain/`](brain/README.md) | Orquestração dos agentes, interligação entre as partes e os sentidos: áudio, vídeo, conexão com o Body e conectores |
+| **d-BMO Body** | [`body/`](https://github.com/resende-g/d-BMO-body) | Corpo físico (ESP32-S3, firmware, carcaça), como submódulo do repositório [resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body) |
+
+```
+d-BMO/
+├── stomach/        harness + grafo de conhecimento
+│   └── prometeu/   submódulo: resende-g/prometeu
+├── heart/          personalidade + memória pessoal
+├── brain/          orquestração + sentidos
+├── body/           submódulo: resende-g/d-BMO-body
+└── docs/brand/     identidade visual, compartilhada pelos quatro
+```
+
+Documentos que valem para o projeto todo (arquitetura, roadmap, segurança, estado e changelog) ficam na raiz.
+
+Para clonar com os submódulos:
+
+```bash
+git clone --recurse-submodules https://github.com/resende-g/d-BMO
+# num clone que já existe:
+git submodule update --init
+```
+
+> **Estado atual do repositório:** documentação inicial. Não há código de aplicação do d-BMO versionado nesta branch; os submódulos `stomach/prometeu` e `body/` trazem o código dos repositórios deles. Os scripts do protótipo mencionados em `STATUS.md` permanecem externos ao repositório. Portanto, clonar este projeto ainda não instala nem executa um assistente d-BMO.
 
 ## Princípios
 
@@ -30,18 +61,18 @@
 
 A arquitetura proposta separa responsabilidades:
 
-| Componente | Responsabilidade | Estado |
-|---|---|---|
-| d-BMO Interface | Interface, identidade visual e dashboard | Planejado |
-| BMO Brain | Orquestração, sessões, contexto e fluxo de ferramentas | Planejado |
-| BMO Heart | Memória pessoal persistente, revisável e auditável | Planejado |
-| BMO Knowledge | Ingestão, indexação e recuperação documental (RAG) | Planejado |
-| BMO Model Lab | Avaliação e experimentação de modelos | Protocolo documentado; smoke test QLoRA registrado, harness não versionado |
-| Adaptador Hermes | Integração opcional com infraestrutura de agente | Em uso experimental: orquestrador do host Ubuntu desde 2026-12-04, com roteamento por custo ([ARCHITECTURE §4.12](ARCHITECTURE.md)); perfil `dbmo` do macOS em [integrations/hermes](integrations/hermes/README.md) |
-| Ollama | Primeiro runtime candidato para inferência local | Medido em 2026-12-04 (100% na GPU; ver `STATUS.md` §3.3); alternativa, não mecanismo principal; adaptador não implementado |
-| Docker | Isolamento de ferramentas e tarefas | Planejado |
-| NetBird | Conectividade privada para acesso remoto | Configurado historicamente; estado atual não revalidado |
-| d-BMO-body | Corpo físico: aparelho portátil próprio (ESP32-S3) com o personagem, tela, áudio e microfone | Hardware em montagem em [resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body); integração com o Brain planejada |
+| Componente | Monorepo | Responsabilidade | Estado |
+|---|---|---|---|
+| d-BMO Interface | transversal | Interface, identidade visual e dashboard | Planejado |
+| BMO Brain | Brain | Orquestração, sessões, contexto, fluxo de ferramentas e sentidos | Planejado |
+| BMO Heart | Heart | Personalidade e memória pessoal persistente, revisável e auditável | Persona em uso no Hermes; memória planejada |
+| BMO Knowledge | Stomach | Ingestão, grafo de conhecimento e recuperação documental (Prometeu + RAG) | Planejado; Prometeu com ingestão e grafo versionados no repositório dele |
+| BMO Model Lab | Stomach | Avaliação e experimentação de modelos | Protocolo documentado; smoke test QLoRA registrado, harness não versionado |
+| Adaptador Hermes | Brain | Integração opcional com infraestrutura de agente | Em uso experimental: orquestrador do host Ubuntu desde 2026-12-04, com roteamento por custo ([ARCHITECTURE §4.12](ARCHITECTURE.md)); perfil `dbmo` do macOS em [brain/integrations/hermes](brain/integrations/hermes/README.md) |
+| Ollama | Brain | Primeiro runtime candidato para inferência local | Medido em 2026-12-04 (100% na GPU; ver `STATUS.md` §3.3); alternativa, não mecanismo principal; adaptador não implementado |
+| Docker | Stomach | Isolamento de ferramentas e tarefas | Planejado |
+| NetBird | Brain | Conectividade privada para acesso remoto | Configurado historicamente; estado atual não revalidado |
+| d-BMO-body | Body | Corpo físico: aparelho portátil próprio (ESP32-S3) com o personagem, tela, áudio e microfone | Hardware em montagem em [resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body), submódulo em `body/`; integração com o Brain planejada |
 
 A arquitetura detalhada, os limites de confiança e as relações entre módulos estão em [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -62,16 +93,18 @@ Os critérios e resultados históricos estão descritos em [STATUS.md](STATUS.md
 
 ## Documentação
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): arquitetura lógica, módulos, interfaces e fluxos.
+- [ARCHITECTURE.md](ARCHITECTURE.md): arquitetura lógica, monorepos, módulos, interfaces e fluxos.
+- [stomach/README.md](stomach/README.md), [heart/README.md](heart/README.md), [brain/README.md](brain/README.md): escopo, contratos e decisões em aberto de cada monorepo.
 - [ROADMAP.md](ROADMAP.md): etapas, prioridades e critérios de conclusão.
 - [SECURITY.md](SECURITY.md): privacidade, segurança, permissões e governança.
-- [MODEL_EVALUATION.md](MODEL_EVALUATION.md): protocolo de avaliação de modelos.
-- [RAG.md](RAG.md): pipeline documental e recuperação.
-- [SKILLS.md](SKILLS.md): contrato e catálogo inicial de habilidades.
+- [stomach/lab/MODEL_EVALUATION.md](stomach/lab/MODEL_EVALUATION.md): protocolo de avaliação de modelos.
+- [stomach/knowledge/RAG.md](stomach/knowledge/RAG.md): pipeline documental e recuperação.
+- [stomach/harness/SKILLS.md](stomach/harness/SKILLS.md): contrato e catálogo inicial de habilidades.
 - [STATUS.md](STATUS.md): evidências históricas, limitações e pendências do protótipo.
 - [CHANGELOG.md](CHANGELOG.md): mudanças relevantes na documentação e no projeto.
 - [docs/brand/README.md](docs/brand/README.md): documentação da identidade visual do d-BMO, tokens, personagem e interface.
-- [resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body): hardware do d-BMO (corpo físico, firmware, BOM, carcaça). Repositório separado.
+- [heart/persona/SOUL.md](heart/persona/SOUL.md): persona do d-BMO.
+- [resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body): hardware do d-BMO (corpo físico, firmware, BOM, carcaça). Repositório próprio, incluído como submódulo em `body/`.
 
 ## Ambiente conhecido
 

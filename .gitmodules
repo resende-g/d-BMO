@@ -1,0 +1,6 @@
+[submodule "body"]
+	path = body
+	url = https://github.com/resende-g/d-BMO-body
+[submodule "stomach/prometeu"]
+	path = stomach/prometeu
+	url = https://github.com/resende-g/prometeu

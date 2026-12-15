@@ -6,7 +6,7 @@ O BMO Knowledge ingere documentos, preserva sua proveniência e recupera trechos
 
 ## 2. Estado
 
-**Planejado.** O protótipo de consulta ao Manifesto e seus scripts são mencionados em `STATUS.md`, mas não estão versionados neste repositório. A arquitetura abaixo é proposta e não comprova implementação.
+**Planejado.** O protótipo de consulta ao Manifesto e seus scripts são mencionados em [`STATUS.md`](../../STATUS.md), mas não estão versionados neste repositório. A arquitetura abaixo é proposta e não comprova implementação.
 
 ## 3. Fontes previstas
 
@@ -110,7 +110,7 @@ O Brain deve receber trechos e metadados, não apenas texto concatenado. A respo
 
 ## 9. Avaliação
 
-Usar o conjunto de 12 perguntas descrito em `MODEL_EVALUATION.md`. Medir Hit@4, suporte textual das respostas e abstenção. Executar com embeddings reais se a recuperação semântica estiver habilitada. Registrar versão dos documentos, parser, chunking, embedding e parâmetros de busca.
+Usar o conjunto de 12 perguntas descrito em [`MODEL_EVALUATION.md`](../lab/MODEL_EVALUATION.md). Medir Hit@4, suporte textual das respostas e abstenção. Executar com embeddings reais se a recuperação semântica estiver habilitada. Registrar versão dos documentos, parser, chunking, embedding e parâmetros de busca.
 
 ## 10. Exclusão e atualização
 

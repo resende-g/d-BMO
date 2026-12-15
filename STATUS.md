@@ -11,6 +11,8 @@
 
 O repositório contém documentação de arquitetura, segurança, RAG, avaliação, roadmap, skills e identidade visual. Não há implementação de aplicação versionada na árvore remota consultada. Os scripts de treinamento e avaliação mencionados neste documento permanecem no ambiente local do mantenedor e não foram adicionados ao Git.
 
+Desde 2026-12-15 o repositório está organizado em quatro monorepos (`stomach/`, `heart/`, `brain/` e o submódulo `body/`; ver `README.md`). O submódulo `stomach/prometeu` traz o código do Prometeu, que é versionado e testado no repositório dele; a integração do d-BMO com esse grafo ainda não está implementada.
+
 As funcionalidades descritas nos documentos arquiteturais são propostas ou protótipos externos, salvo quando explicitamente identificadas como implementadas e verificadas.
 
 ## 2. Estado por componente
@@ -22,8 +24,8 @@ As funcionalidades descritas nos documentos arquiteturais são propostas ou prot
 | BMO Brain | Planejado | Nenhuma implementação de orquestração versionada |
 | BMO Heart | Planejado | Nenhuma implementação versionada; dados pessoais não devem ser publicados |
 | BMO Knowledge | Protótipo externo relatado; integração versionada planejada | Scripts externos não estão no repositório; RAG ainda precisa de avaliação reproduzível |
-| BMO Model Lab | Protocolo documentado; experimento local concluído | Registro do smoke test e A/B em `experiments/2026-11-02-qwen3-1.7b-qlora-smoke.md`; harness não versionado |
-| Hermes Agent | Em uso experimental | v0.23.6 como orquestrador do host Ubuntu desde 2026-12-04 (roteamento por custo, `ARCHITECTURE.md` §4.12); hook de comandos destrutivos testado 13/13 bloqueados e 11/11 liberados, mas só dispara após `hermes --accept-hooks` (pendente); perfil `dbmo` do macOS registrado em `integrations/hermes/` |
+| BMO Model Lab | Protocolo documentado; experimento local concluído | Registro do smoke test e A/B em `stomach/lab/experiments/2026-11-02-qwen3-1.7b-qlora-smoke.md`; harness não versionado |
+| Hermes Agent | Em uso experimental | v0.23.6 como orquestrador do host Ubuntu desde 2026-12-04 (roteamento por custo, `ARCHITECTURE.md` §4.12); hook de comandos destrutivos testado 13/13 bloqueados e 11/11 liberados, mas só dispara após `hermes --accept-hooks` (pendente); perfil `dbmo` do macOS registrado em `brain/integrations/hermes/` |
 | Ollama | Medido em 2026-12-04 | Ollama 0.15.6, `127.0.0.1:11434`, modelos 100% na GPU (§3.3); alternativa, não mecanismo principal |
 | Docker | Planejado | Nenhuma configuração encontrada |
 | NetBird | Configurado historicamente | Conectividade atual não revalidada |
@@ -77,7 +79,7 @@ Foi concluído um teste técnico de QLoRA no Qwen3-1.7B e uma avaliação explor
 
 O Qwen3-1.7B foi utilizado apenas como base experimental para validar o pipeline. **Não é o modelo-base definitivo do d-BMO.** O JSON integral, o dataset e o adapter permanecem locais; não foram publicados no repositório.
 
-Detalhes: [registro do experimento](experiments/2026-11-02-qwen3-1.7b-qlora-smoke.md).
+Detalhes: [registro do experimento](stomach/lab/experiments/2026-11-02-qwen3-1.7b-qlora-smoke.md).
 
 ## 4. Riscos e pendências prioritárias
 

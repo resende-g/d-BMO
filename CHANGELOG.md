@@ -2,6 +2,19 @@
 
 Mudanças relevantes do projeto e da documentação. Este arquivo não substitui o histórico Git.
 
+## [2026-12-15] — Repositório geral com quatro monorepos
+
+### Alterado
+- O d-BMO passa a ser o repositório geral de quatro monorepos: **Stomach** (`stomach/`: harness e grafo de conhecimento), **Heart** (`heart/`: personalidade e memória pessoal), **Brain** (`brain/`: orquestração e sentidos) e **Body** (`body/`).
+- `RAG.md` → `stomach/knowledge/RAG.md`; `SKILLS.md` → `stomach/harness/SKILLS.md`; `MODEL_EVALUATION.md` e `experiments/` → `stomach/lab/`.
+- `integrations/hermes/` → `brain/integrations/hermes/`; `SOUL.md` → `heart/persona/SOUL.md`. Comandos de instalação, `skills.external_dirs` do `config.dbmo.yaml`, o uso do `gerar_tema_desktop.py` e a skill `dbmo-projeto` seguem os caminhos novos. **Um perfil `dbmo` já instalado precisa refazer os symlinks de `SOUL.md` e da skin.**
+
+### Adicionado
+- Submódulo `stomach/prometeu` ([resende-g/prometeu](https://github.com/resende-g/prometeu), `7cab23e`): ligação direta do grafo de conhecimento com a ingestão e o grafo sináptico do Prometeu, lido somente em leitura.
+- Submódulo `body` ([resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body), `c64e756`).
+- READMEs de cada monorepo com escopo, estrutura, regras, interfaces e decisões em aberto; `ARCHITECTURE.md` §2.1 com a organização em monorepos.
+- `.gitignore`: `heart/data/`, `heart/private/` e `heart/**/exports/`.
+
 ## [2026-12-04] — Arquitetura adotada no host Ubuntu
 
 ### Adicionado

@@ -43,3 +43,8 @@ venv/
 
 # Sistema
 .DS_Store
+
+# Heart: memória e dados do usuário nunca entram no Git (heart/README.md)
+heart/data/
+heart/private/
+heart/**/exports/

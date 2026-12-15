@@ -20,14 +20,15 @@ Perguntas sobre o andamento do d-BMO ou do d-BMO-body: "como está o d-BMO", "o 
 
 | O quê | Onde |
 |---|---|
-| Assistente (docs, arquitetura, roadmap) | clone em `/Users/BMO`; `STATUS.md`, `ROADMAP.md`, `CHANGELOG.md` |
-| Hardware (firmware, BOM, carcaça) | clone em `~/d-BMO-body` |
+| Assistente (docs, arquitetura, roadmap) | clone em `/Users/BMO`; `STATUS.md`, `ROADMAP.md`, `CHANGELOG.md` na raiz |
+| Monorepos | `/Users/BMO/stomach` (harness e grafo de conhecimento), `heart` (personalidade e memória), `brain` (orquestração e sentidos) |
+| Hardware (firmware, BOM, carcaça) | submódulo `/Users/BMO/body` (repo `resende-g/d-BMO-body`) |
 | Arquivos fora do git (compras, imagens) | `/Users/BMO/_local/` |
 | Issues e PRs | `gh issue list -R resende-g/d-BMO`, `gh pr list -R resende-g/d-BMO-body` |
 
 ## Procedimento
 
-1. Atualize sem alterar nada: `git -C /Users/BMO fetch --quiet` e `git -C ~/d-BMO-body fetch --quiet`. Compare com `git status -sb`.
+1. Atualize sem alterar nada: `git -C /Users/BMO fetch --quiet` e `git -C /Users/BMO/body fetch --quiet`. Compare com `git status -sb`.
 2. Leia só o necessário para a pergunta: o trecho relevante de `STATUS.md` ou `ROADMAP.md`, os últimos commits (`git log --oneline -10`) e as issues e PRs abertos.
 3. Responda em poucas linhas: estado, próximo passo e o que depende do usuário. Cite arquivo ou número de issue/PR.
 
