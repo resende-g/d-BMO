@@ -1,27 +1,39 @@
-# d-BMO
+<p align="center">
+  <img src="docs/brand/assets/readme-hero.svg" alt="d-BMO, BE MORE DARK: o aparelho prata em vista frontal, com o rosto de pixels vermelhos do firmware alternando entre estados, ao lado do logotipo em blocos" width="100%">
+</p>
 
 <p align="center">
-  <img src="docs/brand/assets/dbmo-body-render-v1.jpg" alt="Render do d-BMO: videogame portátil vertical prata com tela 4:3 e rosto em pixels vermelhos, D-pad e botões grafite, dois analógicos, cartucho no topo e antena SMA" width="320">
-  <br>
-  <sub>O personagem original do projeto d-BMO no corpo físico (<a href="https://github.com/resende-g/d-BMO-body">d-BMO-body</a>). Render gerado por IA; não é arte final.</sub>
+  <a href="ARCHITECTURE.md">Arquitetura</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
+  <a href="SECURITY.md">Segurança</a> ·
+  <a href="STATUS.md">Estado</a> ·
+  <a href="docs/brand/README.md">Identidade visual</a> ·
+  <a href="https://github.com/resende-g/d-BMO-body">Hardware</a>
 </p>
+
+# d-BMO
 
 **d-BMO (BE MORE DARK)** é um projeto pessoal de assistente de inteligência artificial local-first. Seu objetivo é evoluir de um protótipo de consulta documental para uma infraestrutura pessoal modular, auditável e controlada pelo usuário, capaz de integrar modelos locais, memória persistente, conhecimento documental e ferramentas com permissões explícitas.
 
-**Identidade e autoria:** o d-BMO é um projeto independente, com conceito, personagem e identidade visual próprios, desenvolvidos especificamente para esta iniciativa. Não é derivado, adaptação, reprodução, fan project ou extensão do personagem BMO da série *Adventure Time*. A semelhança parcial do nome não implica vínculo, licença, colaboração ou associação com a franquia ou seus titulares.
-
 **d-BMO** é o nome padrão do projeto; **BE MORE DARK** é a forma por extenso. A camada de interface e identidade visual é a **d-BMO Interface**. Os módulos internos usam o prefixo BMO: **BMO Brain** (orquestração), **BMO Heart** (memória pessoal), **BMO Knowledge** (RAG) e **BMO Model Lab** (avaliação).
 
-## Estrutura: quatro monorepos
+> [!NOTE]
+> **Estado atual:** documentação inicial. Não há código de aplicação do d-BMO versionado nesta branch; os submódulos `stomach/prometeu` e `body/` trazem o código dos repositórios deles. Os scripts do protótipo mencionados em `STATUS.md` permanecem externos ao repositório. Clonar este projeto ainda não instala nem executa um assistente d-BMO.
 
-Este repositório é o repositório geral do d-BMO e reúne quatro monorepos, cada um com README, contratos e documentação próprios:
+## Quatro monorepos
+
+<p align="center">
+  <img src="docs/brand/assets/readme-monorepos.svg" alt="Mapa dos monorepos: o Brain no centro orquestra o Heart e o Stomach e fala com o Body pela rede privada; o Stomach lê o grafo do Prometeu" width="100%">
+</p>
+
+Este é o repositório geral do d-BMO. Cada monorepo tem README, contratos e documentação próprios:
 
 | Monorepo | Pasta | O que guarda |
 |---|---|---|
-| **d-BMO Stomach** | [`stomach/`](stomach/README.md) | Arquitetura de harness (skills, Policy Gate, executor, Model Lab) e o grafo de conhecimento (BMO Knowledge), ligado diretamente ao [Prometeu](https://github.com/resende-g/prometeu) pelo submódulo `stomach/prometeu` |
-| **d-BMO Heart** | [`heart/`](heart/README.md) | Personalidade do d-BMO e memória pessoal do usuário; foco em comportamento humano e empático, com dados sensíveis sempre fora do Git |
-| **d-BMO Brain** | [`brain/`](brain/README.md) | Orquestração dos agentes, interligação entre as partes e os sentidos: áudio, vídeo, conexão com o Body e conectores |
-| **d-BMO Body** | [`body/`](https://github.com/resende-g/d-BMO-body) | Corpo físico (ESP32-S3, firmware, carcaça), como submódulo do repositório [resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body) |
+| **Stomach** | [`stomach/`](stomach/README.md) | Arquitetura de harness (skills, Policy Gate, executor, Model Lab) e o grafo de conhecimento (BMO Knowledge), ligado diretamente ao [Prometeu](https://github.com/resende-g/prometeu) pelo submódulo `stomach/prometeu` |
+| **Heart** | [`heart/`](heart/README.md) | Personalidade do d-BMO e memória pessoal do usuário; foco em comportamento humano e empático, com dados sensíveis sempre fora do Git |
+| **Brain** | [`brain/`](brain/README.md) | Orquestração dos agentes, interligação entre as partes e os sentidos: áudio, vídeo, conexão com o Body e conectores |
+| **Body** | [`body/`](https://github.com/resende-g/d-BMO-body) | Corpo físico (ESP32-S3, firmware, carcaça), como submódulo do repositório [resende-g/d-BMO-body](https://github.com/resende-g/d-BMO-body) |
 
 ```
 d-BMO/
@@ -42,8 +54,6 @@ git clone --recurse-submodules https://github.com/resende-g/d-BMO
 # num clone que já existe:
 git submodule update --init
 ```
-
-> **Estado atual do repositório:** documentação inicial. Não há código de aplicação do d-BMO versionado nesta branch; os submódulos `stomach/prometeu` e `body/` trazem o código dos repositórios deles. Os scripts do protótipo mencionados em `STATUS.md` permanecem externos ao repositório. Portanto, clonar este projeto ainda não instala nem executa um assistente d-BMO.
 
 ## Princípios
 
@@ -127,6 +137,12 @@ Ainda não existem instruções de instalação ou execução válidas. Não exe
 O repositório público deve conter somente código, documentação e dados públicos ou sintéticos autorizados. Memórias pessoais, documentos privados, dados profissionais, históricos de conversa, índices, embeddings privados, modelos locais, adapters, logs e backups devem permanecer fora do Git.
 
 Consulte [SECURITY.md](SECURITY.md) antes de adicionar dados, integrações ou ferramentas.
+
+## Identidade e autoria
+
+o d-BMO é um projeto independente, com conceito, personagem e identidade visual próprios, desenvolvidos especificamente para esta iniciativa. Não é derivado, adaptação, reprodução, fan project ou extensão do personagem BMO da série *Adventure Time*. A semelhança parcial do nome não implica vínculo, licença, colaboração ou associação com a franquia ou seus titulares.
+
+As imagens deste README são desenhadas por código, sem IA: [`docs/brand/gerar_svgs_readme.py`](docs/brand/gerar_svgs_readme.py) monta o aparelho a partir da especificação do personagem e anima o rosto com os mesmos quadros do firmware (`body/firmware/rosto/rosto_faces.h`). Para gerar de novo, na raiz: `python3 docs/brand/gerar_svgs_readme.py`.
 
 ## Licença
 

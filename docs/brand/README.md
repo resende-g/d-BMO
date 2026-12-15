@@ -24,6 +24,7 @@ A identidade d-BMO se aplica à camada de interação (d-BMO Interface). Não é
 - Direção estética: definida como referência.
 - Personagem: variação 1 escolhida em 2026-11-02; referência conceitual em `assets/dbmo-referencia-conceitual-v1.jpeg`.
 - Manual documental: em consolidação.
+- Ilustração vetorial do aparelho e do mapa dos monorepos: desenhada por código em [`gerar_svgs_readme.py`](gerar_svgs_readme.py) (`assets/readme-hero.svg` e `assets/readme-monorepos.svg`), com os tokens de cor e o rosto do firmware. É a imagem do README; não é desenho cotado nem substitui os vetores oficiais.
 - Vetores oficiais: pendentes.
 - Fontes tipográficas definitivas: pendentes de seleção e validação de licença.
 - Modelo 3D/CAD imprimível: pendente de especificação e validação geométrica.

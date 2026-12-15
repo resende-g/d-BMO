@@ -2,6 +2,14 @@
 
 Mudanças relevantes do projeto e da documentação. Este arquivo não substitui o histórico Git.
 
+## [2026-12-15] — README com identidade desenhada por código
+
+### Alterado
+- `README.md`: o render gerado por IA saiu do topo. No lugar, uma capa em SVG com o aparelho em vista frontal, o logotipo em blocos e o rosto animado com os quadros do firmware (`IDLE`, `THINKING`, `CURIOUS`, `SCANNING`, `ANALYZING`, `SUCCESS`, `HAPPY`), parado no `IDLE` com `prefers-reduced-motion`; mapa visual dos quatro monorepos; links de navegação; aviso de estado em destaque; "Identidade e autoria" movida para perto da licença.
+
+### Adicionado
+- `docs/brand/gerar_svgs_readme.py`: gera `docs/brand/assets/readme-hero.svg` e `readme-monorepos.svg` só com a biblioteca padrão, a partir de `body/firmware/rosto/rosto_faces.h` e dos design tokens.
+
 ## [2026-12-15] — Repositório geral com quatro monorepos
 
 ### Alterado
