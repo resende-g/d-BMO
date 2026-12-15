@@ -43,6 +43,47 @@ flowchart TB
 
 O diagrama representa a arquitetura-alvo, não uma descrição do software atualmente disponível. NetBird deve fornecer conectividade privada; não deve expor serviços internos diretamente à internet pública.
 
+### 2.1 Organização em monorepos
+
+O repositório geral reúne quatro monorepos. A divisão segue as fronteiras de confiança da seção 6: o que sabe do usuário (Heart) fica separado do que digere documentos e executa ferramentas (Stomach), e ambos só são acessados pelo Brain.
+
+```mermaid
+flowchart LR
+    BODY[d-BMO Body<br/>body/] <-. API local via NetBird .-> BRAIN
+    subgraph BRAIN[d-BMO Brain · brain/]
+        B1[Orquestração e roteamento]
+        B2[Sentidos: áudio, vídeo, conectores]
+        B3[Adaptador Hermes]
+    end
+    subgraph HEART[d-BMO Heart · heart/]
+        H1[Persona]
+        H2[Memória pessoal]
+    end
+    subgraph STOMACH[d-BMO Stomach · stomach/]
+        S1[Harness: skills, Policy Gate, executor]
+        S2[Grafo de conhecimento]
+        S3[Model Lab]
+        P[Prometeu<br/>submódulo]
+    end
+    BRAIN --> HEART
+    BRAIN --> STOMACH
+    P --> S2
+```
+
+| Monorepo | Módulos desta arquitetura | Seções |
+|---|---|---|
+| [Stomach](stomach/README.md) | BMO Knowledge (sobre o grafo do Prometeu), Skills, Policy Gate, executor isolado, BMO Model Lab | 4.6, 4.7, 4.8, 4.9 |
+| [Heart](heart/README.md) | BMO Heart: persona e memória pessoal | 4.5 |
+| [Brain](brain/README.md) | BMO Brain, adaptadores de agente (Hermes) e de inferência (Ollama), sentidos, NetBird, roteamento por custo | 4.2, 4.3, 4.4, 4.10, 4.12 |
+| Body (submódulo [d-BMO-body](https://github.com/resende-g/d-BMO-body)) | Corpo físico | 4.11 |
+
+A d-BMO Interface (4.1) é transversal: a identidade fica em `docs/brand/`, a implementação atual (tema e skin do Hermes) em `brain/integrations/hermes/` e o rosto no firmware do Body.
+
+Regras entre monorepos:
+- Heart e Stomach não chamam um ao outro; o Brain monta o contexto com os dois.
+- O Body só fala com o Brain.
+- Repositórios externos (Prometeu, d-BMO-body) entram como submódulos fixados em um commit. Atualizar o commit é uma mudança revisada, registrada no `CHANGELOG.md`.
+
 ## 3. Estados de implementação
 
 Usar os seguintes estados em documentação, issues e futuras interfaces:
@@ -77,7 +118,7 @@ Começar com um único processo e um fluxo de execução previsível. Planejamen
 
 ### 4.3 Adaptador de agente / Hermes
 
-**Estado:** Em uso experimental. No host de referência (Ubuntu), desde 2026-12-04, o Hermes v0.23.6 (`a6d60eda`) é o orquestrador local com um único perfil e o roteamento por custo da seção 4.12. O perfil `dbmo` documentado em [integrations/hermes](integrations/hermes/README.md) (v0.22.7, `b200f5bc`) é o registro da instalação anterior no macOS e não está instalado no host atual.
+**Estado:** Em uso experimental. No host de referência (Ubuntu), desde 2026-12-04, o Hermes v0.23.6 (`a6d60eda`) é o orquestrador local com um único perfil e o roteamento por custo da seção 4.12. O perfil `dbmo` documentado em [brain/integrations/hermes](brain/integrations/hermes/README.md) (v0.22.7, `b200f5bc`) é o registro da instalação anterior no macOS e não está instalado no host atual.
 
 Hermes pode fornecer infraestrutura de agente, ferramentas e skills. A integração deve ocorrer por adaptador, atrás de uma interface interna do d-BMO. O Hermes não é a identidade do d-BMO nem autoridade sobre memória e política.
 
@@ -101,7 +142,7 @@ Não acoplar formato de prompt, nomes de modelo ou respostas proprietárias ao d
 
 **Estado:** Planejado.
 
-Armazena fatos duradouros aprovados pelo usuário, preferências, projetos e decisões. Não é histórico integral de conversa nem índice documental.
+Guarda a personalidade do d-BMO ([heart/persona/SOUL.md](heart/persona/SOUL.md)) e os fatos duradouros aprovados pelo usuário: preferências, projetos e decisões. Não é histórico integral de conversa nem índice documental. A meta de comportamento humano e empático, e os limites dela, estão em [heart/README.md](heart/README.md).
 
 A escrita deve passar por um serviço de memória com autenticação, autorização, validação, proveniência, versionamento e auditoria. Brain, skills e modelos não recebem permissão irrestrita de escrita. A proposta inicial é que ferramentas não escrevam diretamente no armazenamento do Heart.
 
@@ -118,9 +159,9 @@ A implementação deve suportar revisão, correção, exportação e exclusão p
 
 **Estado:** Planejado; o protótipo documental é externo ao repositório.
 
-Responsável por ingestão, extração, normalização, chunking, indexação, recuperação e apresentação de fontes. A coleção e o escopo devem ser explícitos em cada consulta. Não misturar automaticamente coleções públicas, pessoais e profissionais.
+Responsável por ingestão, extração, normalização, chunking, indexação, recuperação e apresentação de fontes. A ingestão e o grafo sináptico ficam no Prometeu (submódulo `stomach/prometeu`); o Knowledge lê esse grafo somente em leitura (ver [stomach/README.md](stomach/README.md)). A coleção e o escopo devem ser explícitos em cada consulta. Não misturar automaticamente coleções públicas, pessoais e profissionais.
 
-Começar com busca textual local (SQLite FTS5) se suficiente. Adicionar embeddings e busca vetorial somente após medir limitações da busca lexical. Ver `RAG.md`.
+Começar com busca textual local (SQLite FTS5) se suficiente. Adicionar embeddings e busca vetorial somente após medir limitações da busca lexical. Ver [stomach/knowledge/RAG.md](stomach/knowledge/RAG.md).
 
 ### 4.7 BMO Model Lab
 
@@ -134,7 +175,7 @@ RAG, engenharia de prompts, fine-tuning e avaliação são técnicas distintas e
 
 **Estado:** Planejado.
 
-Skills são capacidades declarativas e versionadas. Cada skill declara entradas, saídas, ferramentas, permissões, escopo, riscos e critérios de validação. A execução passa pelo Brain e pelo Policy Gate; uma skill não concede permissões a si própria. Ver `SKILLS.md`.
+Skills são capacidades declarativas e versionadas. Cada skill declara entradas, saídas, ferramentas, permissões, escopo, riscos e critérios de validação. A execução passa pelo Brain e pelo Policy Gate; uma skill não concede permissões a si própria. Ver [stomach/harness/SKILLS.md](stomach/harness/SKILLS.md).
 
 ### 4.9 Executor isolado / Docker
 
@@ -160,7 +201,7 @@ Regras:
 - é um **cliente** da API local do Brain, com autenticação própria, pela rede privada (NetBird). Não acessa Heart, Knowledge nem executor diretamente;
 - é um dispositivo não confiável: as entradas dele passam pelas mesmas validações das demais interfaces;
 - áudio do microfone é dado pessoal: não persistir por padrão (ver `SECURITY.md` §9);
-- as ferramentas de RF, NFC e IR do d-BMO-body (Bruce) **não são skills do BMO**. O Brain não as aciona remotamente. Qualquer integração futura exige manifesto em `SKILLS.md`, Policy Gate, escopo autorizado e confirmação humana no próprio aparelho;
+- as ferramentas de RF, NFC e IR do d-BMO-body (Bruce) **não são skills do BMO**. O Brain não as aciona remotamente. Qualquer integração futura exige manifesto em `stomach/harness/SKILLS.md`, Policy Gate, escopo autorizado e confirmação humana no próprio aparelho;
 - o estado do rosto (`IDLE`, `THINKING`, `ALERT` etc.) reflete o estado real do Brain, sem sugerir autonomia que o sistema não tem (ver `docs/brand/`).
 
 ### 4.12 Roteamento de tarefa por custo (adotado em 2026-12-04)

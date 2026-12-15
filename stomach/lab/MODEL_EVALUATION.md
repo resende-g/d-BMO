@@ -6,7 +6,7 @@ Estabelecer um processo reproduzível para comparar modelos locais e registrar l
 
 ## 2. Estado atual
 
-Há registros históricos de inferência isolada com `qwen2.5:3b` e `qwen3:1.7b`, além de um smoke test QLoRA e uma avaliação A/B exploratória em 2026-11-02. O experimento QLoRA validou a execução técnica do pipeline, mas não demonstrou ganho de qualidade. A avaliação A/B apresenta uma diferença de tokenizer/template entre as condições e precisa ser repetida antes de qualquer conclusão causal. Consulte `STATUS.md` e o [registro detalhado](experiments/2026-11-02-qwen3-1.7b-qlora-smoke.md).
+Há registros históricos de inferência isolada com `qwen2.5:3b` e `qwen3:1.7b`, além de um smoke test QLoRA e uma avaliação A/B exploratória em 2026-11-02. O experimento QLoRA validou a execução técnica do pipeline, mas não demonstrou ganho de qualidade. A avaliação A/B apresenta uma diferença de tokenizer/template entre as condições e precisa ser repetida antes de qualquer conclusão causal. Consulte [`STATUS.md`](../../STATUS.md) e o [registro detalhado](experiments/2026-11-02-qwen3-1.7b-qlora-smoke.md).
 
 Não há neste repositório harness de avaliação, dataset de treinamento ou JSON de resultados versionados. Os artefatos locais permanecem fora do Git.
 
@@ -59,7 +59,7 @@ Não condensar tudo em uma única nota sem explicar pesos e critérios. Métrica
 
 ## 6. Dataset inicial do MVP documental
 
-O conjunto descrito no `README.md`/`STATUS.md` contém 12 perguntas: 8 respondíveis e 4 sem resposta no documento.
+O conjunto descrito no [`README.md`](../../README.md)/[`STATUS.md`](../../STATUS.md) contém 12 perguntas: 8 respondíveis e 4 sem resposta no documento.
 
 Critérios propostos:
 - `Hit@4 = 8/8` nas perguntas respondíveis;

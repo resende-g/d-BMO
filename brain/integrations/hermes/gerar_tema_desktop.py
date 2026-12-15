@@ -1,6 +1,6 @@
 # Gera desktop-theme.dbmo.json: paleta prata + customCSS (desktop-theme.dbmo.css) com o sprite
-# dos rostos de d-BMO-body/firmware/rosto/rosto_faces.h.
-# Uso: python3 integrations/hermes/gerar_tema_desktop.py ~/d-BMO-body/firmware/rosto/rosto_faces.h
+# dos rostos de body/firmware/rosto/rosto_faces.h (submódulo d-BMO-body).
+# Uso: python3 brain/integrations/hermes/gerar_tema_desktop.py body/firmware/rosto/rosto_faces.h
 import json, pathlib, re, struct, sys, urllib.parse, zlib
 faces_h = sys.argv[1]
 here = pathlib.Path(__file__).parent

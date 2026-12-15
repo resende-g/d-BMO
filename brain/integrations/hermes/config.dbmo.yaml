@@ -51,7 +51,7 @@ display:
 skills:
   # Skills versionadas neste repositório (somente leitura para o Hermes).
   external_dirs:
-    - /Users/BMO/integrations/hermes/skills
+    - /Users/BMO/brain/integrations/hermes/skills
   creation_nudge_interval: 0   # sem sugestão de criar skill: prompt menor
 
 memory:

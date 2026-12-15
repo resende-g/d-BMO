@@ -1,8 +1,8 @@
 # Integração com o Hermes Agent
 
-**Estado:** em uso experimental. Seção 4.3 da [ARCHITECTURE.md](../../ARCHITECTURE.md).
+**Estado:** em uso experimental. Seção 4.3 da [ARCHITECTURE.md](../../../ARCHITECTURE.md).
 
-> **Atualização 2026-12-04.** O host de referência agora é Ubuntu, com Hermes v0.23.6 (`a6d60eda`) como orquestrador de **perfil único** e o roteamento por custo da [ARCHITECTURE §4.12](../../ARCHITECTURE.md). O perfil `dbmo` descrito abaixo **não está instalado** nesse host: este documento registra a instalação no macOS. Desde 2026-11-08 o `dbmo` já tinha trocado o `llama-server` local pelo provider `nvidia` (build.nvidia.com, nuvem), contrariando a regra de "provider local" das Limitações abaixo; no Ubuntu, inferência local é Ollama e o NIM é nível 2, só para tarefa não sigilosa.
+> **Atualização 2026-12-04.** O host de referência agora é Ubuntu, com Hermes v0.23.6 (`a6d60eda`) como orquestrador de **perfil único** e o roteamento por custo da [ARCHITECTURE §4.12](../../../ARCHITECTURE.md). O perfil `dbmo` descrito abaixo **não está instalado** nesse host: este documento registra a instalação no macOS. Desde 2026-11-08 o `dbmo` já tinha trocado o `llama-server` local pelo provider `nvidia` (build.nvidia.com, nuvem), contrariando a regra de "provider local" das Limitações abaixo; no Ubuntu, inferência local é Ollama e o NIM é nível 2, só para tarefa não sigilosa.
 
 O d-BMO roda como um **perfil** do [Hermes Agent](https://github.com/NousResearch/hermes-agent). O Hermes fornece o laço de agente, o gateway de mensagens (Telegram), o cron e as ferramentas. A identidade, a política e as skills do d-BMO ficam nesta pasta. O Hermes não é a identidade do d-BMO nem a autoridade sobre memória e política.
 
@@ -20,12 +20,12 @@ Ao atualizar o Hermes, registre a versão nova aqui e repita a verificação aba
 
 | Arquivo | Papel |
 |---|---|
-| `SOUL.md` | identidade e regras do d-BMO; o perfil aponta para ele por symlink |
+| `SOUL.md` (em [`heart/persona/`](../../../heart/persona/SOUL.md)) | identidade e regras do d-BMO, mantidas pelo Heart; o perfil aponta para ele por symlink |
 | `config.dbmo.yaml` | chaves de config do perfil (modelo local, política de aprovação, bloqueios, skills) |
 | `skills/` | skills do d-BMO, lidas pelo Hermes via `skills.external_dirs` |
 | `skins/dbmo.yaml` | visual do CLI (paleta, rostos no spinner, logo e rosto IDLE no banner); o perfil aponta para ele por symlink |
 | `desktop-theme.dbmo.json` | tema do app desktop (gerado): fundo prata espelhado, botões de vidro, vermelho sinal e o rosto animado no pé da barra lateral |
-| `desktop-theme.dbmo.css`, `gerar_tema_desktop.py` | fonte do CSS do tema e o gerador, que monta o sprite dos rostos e o avatar a partir de `d-BMO-body/firmware/rosto/rosto_faces.h` |
+| `desktop-theme.dbmo.css`, `gerar_tema_desktop.py` | fonte do CSS do tema e o gerador, que monta o sprite dos rostos e o avatar a partir de `body/firmware/rosto/rosto_faces.h` (submódulo d-BMO-body) |
 | `avatar-dbmo.png` | avatar do bot `dbmo` na aba Bots (gerado); enviar pelo app em Bots > botão direito no bot > Edit… > Upload |
 
 Nada aqui contém segredo nem dado pessoal. Tokens (Telegram, OAuth do Google) ficam no `.env` e na pasta do perfil, fora do git. Rotinas agendadas com prompt pessoal (por exemplo, o briefing diário) ficam só no cron do perfil.
@@ -35,18 +35,18 @@ Nada aqui contém segredo nem dado pessoal. Tokens (Telegram, OAuth do Google) f
 ```bash
 hermes profile create dbmo --no-skills --description "Assistente pessoal d-BMO"
 P=~/.hermes/profiles/dbmo
-{ cat integrations/hermes/config.dbmo.yaml; echo '_config_version: 52'; } > "$P/config.yaml"
-rm "$P/SOUL.md" && ln -s "$PWD/integrations/hermes/SOUL.md" "$P/SOUL.md"
-mkdir -p "$P/skins" && ln -s "$PWD/integrations/hermes/skins/dbmo.yaml" "$P/skins/dbmo.yaml"
+{ cat brain/integrations/hermes/config.dbmo.yaml; echo '_config_version: 52'; } > "$P/config.yaml"
+rm "$P/SOUL.md" && ln -s "$PWD/heart/persona/SOUL.md" "$P/SOUL.md"
+mkdir -p "$P/skins" && ln -s "$PWD/brain/integrations/hermes/skins/dbmo.yaml" "$P/skins/dbmo.yaml"
 
 # Tema do app desktop, gravado nas preferências da máquina pelo escritor do
 # próprio Hermes e atribuído ao perfil dbmo. O app carrega tema novo ao abrir.
 # Depois de mexer no CSS ou nos rostos, gerar de novo:
-#   python3 integrations/hermes/gerar_tema_desktop.py ~/d-BMO-body/firmware/rosto/rosto_faces.h
+#   python3 brain/integrations/hermes/gerar_tema_desktop.py body/firmware/rosto/rosto_faces.h
 PY=$(~/.hermes/hermes-agent/.hermes/bin/hermes --print-runtime-command | python3 -c 'import json,sys; print(json.load(sys.stdin)[0])')
 "$PY" -I -c "import sys,json; sys.path.insert(0,'$HOME/.hermes/hermes-agent'); import hermes_bootstrap
 from hermes_cli.ui_preferences import read_preferences as r, write_preferences as w
-v=r()['values']; g=lambda k: json.loads(v.get(k) or '{}'); t=json.load(open('integrations/hermes/desktop-theme.dbmo.json'))
+v=r()['values']; g=lambda k: json.loads(v.get(k) or '{}'); t=json.load(open('brain/integrations/hermes/desktop-theme.dbmo.json'))
 w({'hermes-desktop-user-themes-v1': json.dumps({**g('hermes-desktop-user-themes-v1'), 'dbmo': t}),
    'hermes-desktop-profile-themes-v1': json.dumps({**g('hermes-desktop-profile-themes-v1'), 'dbmo': 'dbmo'}),
    'hermes-desktop-profile-modes-v1': json.dumps({**g('hermes-desktop-profile-modes-v1'), 'dbmo': 'dark'})})"
@@ -125,7 +125,7 @@ O cliente OAuth é do tipo **App para computador**, num projeto GCP pessoal, com
 | Escrita restrita | `HERMES_WRITE_SAFE_ROOT` no perfil |
 | Inferência local (Ollama candidato) | `model.provider: llamacpp` apontando para um `llama-server` local (Qwen3.5-9B) |
 | BMO Heart | ainda não implementado; a memória do Hermes (`MEMORY.md`/`USER.md` do perfil) é provisória |
-| Manifesto de skill (§3 de SKILLS.md) | frontmatter do `SKILL.md`; campos `permissions`, `risk_level` e `confirmation` ainda não têm equivalente executável |
+| Manifesto de skill (§3 de `stomach/harness/SKILLS.md`) | frontmatter do `SKILL.md`; campos `permissions`, `risk_level` e `confirmation` ainda não têm equivalente executável |
 
 ## Limitações conhecidas
 
