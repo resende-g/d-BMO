@@ -2,6 +2,11 @@
 
 Mudanças relevantes do projeto e da documentação. Este arquivo não substitui o histórico Git.
 
+## [2026-12-24] — Remoção do render gerado por IA
+
+### Removido
+- `docs/brand/assets/dbmo-body-render-v1.jpg`: render do corpo gerado por IA, que já não aparecia no README. A ilustração do aparelho é a desenhada por código (`docs/brand/gerar_svgs_readme.py`). `CHARACTER_SPECIFICATION.md` §9 registra a remoção.
+
 ## [2026-12-15] — README com identidade desenhada por código
 
 ### Alterado
